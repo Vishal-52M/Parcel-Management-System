@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login – ParcelMS</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap');
+    :root {
+      --bg:#0d0f14; --bg-card:#13161e; --bg-input:#1a1e29; --border:#252a38;
+      --accent:#f5a623; --accent2:#e07b00; --green:#22c55e; --blue:#3b82f6;
+      --red:#ef4444; --text:#e8eaf0; --muted:#6b7280; --white:#ffffff;
+      --font-head:'Syne',sans-serif; --font-body:'DM Sans',sans-serif;
+      --radius:12px; --radius-sm:8px; --shadow:0 4px 24px rgba(0,0,0,0.4); --transition:0.2s ease;
+    }
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:var(--font-body); background:var(--bg); color:var(--text); min-height:100vh; line-height:1.6; font-size:15px; }
+    a { color:var(--accent); text-decoration:none; transition:color var(--transition); }
+    a:hover { color:var(--accent2); }
+    ul { list-style:none; }
+
+    /* Navbar */
+    .navbar { position:sticky; top:0; z-index:100; background:rgba(13,15,20,0.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); padding:0 2rem; display:flex; align-items:center; justify-content:space-between; height:64px; }
+    .nav-logo { font-family:var(--font-head); font-weight:800; font-size:1.3rem; color:var(--white); display:flex; align-items:center; gap:0.5rem; }
+    .nav-logo span { color:var(--accent); }
+    .nav-logo .logo-icon { width:32px; height:32px; background:var(--accent); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1rem; }
+    .nav-links { display:flex; align-items:center; gap:0.25rem; }
+    .nav-links a { color:var(--muted); font-size:0.9rem; font-weight:500; padding:0.4rem 0.9rem; border-radius:var(--radius-sm); transition:all var(--transition); }
+    .nav-links a:hover, .nav-links a.active { color:var(--white); background:var(--bg-input); }
+    .nav-links a.active { color:var(--accent); }
+    .hamburger { display:none; background:none; border:none; cursor:pointer; color:var(--text); font-size:1.4rem; }
+
+    /* Buttons */
+    .btn { display:inline-flex; align-items:center; gap:0.4rem; padding:0.55rem 1.2rem; border-radius:var(--radius-sm); font-family:var(--font-body); font-size:0.88rem; font-weight:500; cursor:pointer; border:none; transition:all var(--transition); white-space:nowrap; }
+    .btn-primary { background:var(--accent); color:#000; }
+    .btn-primary:hover { background:var(--accent2); color:#000; transform:translateY(-1px); }
+    .btn-ghost { background:transparent; color:var(--muted); border:none; }
+    .btn-ghost:hover { color:var(--text); background:var(--bg-input); }
+    .btn-lg { padding:0.75rem 1.75rem; font-size:1rem; border-radius:var(--radius); }
+    .btn-sm { padding:0.35rem 0.8rem; font-size:0.8rem; }
+    .btn-full { width:100%; justify-content:center; }
+
+    /* Forms */
+    .form-group { margin-bottom:1.1rem; }
+    .form-label { display:block; font-size:0.83rem; font-weight:500; color:var(--muted); margin-bottom:0.4rem; text-transform:uppercase; letter-spacing:0.04em; }
+    .form-control { width:100%; background:var(--bg-input); border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.6rem 0.9rem; font-family:var(--font-body); font-size:0.95rem; color:var(--text); transition:border-color var(--transition),box-shadow var(--transition); outline:none; }
+    .form-control:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(245,166,35,0.12); }
+    .form-control::placeholder { color:var(--muted); }
+    .form-error { color:var(--red); font-size:0.8rem; margin-top:0.3rem; }
+
+    /* Alert */
+    .alert { display:flex; align-items:flex-start; gap:0.75rem; padding:0.85rem 1rem; border-radius:var(--radius-sm); font-size:0.9rem; margin-bottom:1rem; border-left:3px solid; }
+    .alert-info { background:rgba(59,130,246,0.1); border-color:var(--blue); color:var(--blue); }
+
+    /* Auth */
+    .auth-wrapper { min-height:calc(100vh - 64px); display:flex; align-items:center; justify-content:center; padding:2rem 1.5rem; }
+    .auth-box { width:100%; max-width:440px; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:2.5rem; }
+    .auth-logo { text-align:center; margin-bottom:2rem; }
+    .auth-logo h2 { font-family:var(--font-head); font-size:1.5rem; font-weight:700; color:var(--white); margin-top:0.75rem; }
+    .auth-logo p { color:var(--muted); font-size:0.9rem; margin-top:0.25rem; }
+    .auth-footer { text-align:center; margin-top:1.5rem; color:var(--muted); font-size:0.88rem; }
+
+    /* Toast */
+    #toast { position:fixed; bottom:2rem; right:2rem; z-index:9999; padding:0.85rem 1.25rem; border-radius:var(--radius); font-size:0.9rem; font-weight:500; box-shadow:var(--shadow); display:none; max-width:320px; animation:slideUp 0.3s ease; }
+    .toast-success { background:var(--green); color:#000; }
+    .toast-error   { background:var(--red);   color:#fff; }
+    .toast-info    { background:var(--blue);  color:#fff; }
+    @keyframes slideUp { from { transform:translateY(20px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+
+    /* Footer */
+    footer { border-top:1px solid var(--border); padding:2rem 0; text-align:center; color:var(--muted); font-size:0.85rem; margin-top:2rem; }
+    footer span { color:var(--accent); }
+
+    /* Responsive */
+    @media (max-width:640px) {
+      .nav-links { display:none; }
+      .hamburger { display:block; }
+      .nav-links.open { display:flex; flex-direction:column; position:absolute; top:64px; left:0; right:0; background:var(--bg-card); border-bottom:1px solid var(--border); padding:1rem 1.5rem; gap:0.25rem; z-index:99; }
+      .auth-box { padding:1.75rem 1.25rem; }
+    }
+  </style>
+</head>
+<body id="page-login">
+
+  <!-- ===== NAVIGATION ===== -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon">📦</div>
+      Parcel<span>MS</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="track.html">Track</a></li>
+      <li><a href="dashboard.html" id="nav-dashboard" style="display:none">Dashboard</a></li>
+      <li><a href="admin.html"     id="nav-admin"     style="display:none">Admin</a></li>
+      <li><a href="login.html"     id="nav-login" class="active">Login</a></li>
+      <li><a href="register.html"  id="nav-register">Register</a></li>
+      <li><span id="nav-user" style="display:none;color:var(--accent);padding:0.4rem 0.9rem;font-size:0.9rem;font-weight:600"></span></li>
+      <li><button class="btn btn-ghost btn-sm" id="nav-logout" style="display:none">Logout</button></li>
+    </ul>
+    <button class="hamburger" id="hamburger">☰</button>
+  </nav>
+
+  <!-- ===== LOGIN FORM ===== -->
+  <div class="auth-wrapper">
+    <div class="auth-box">
+      <div class="auth-logo">
+        <div style="font-size:2.5rem">📦</div>
+        <h2>Welcome Back</h2>
+        <p>Sign in to your ParcelMS account</p>
+      </div>
+
+      <!-- Error Message -->
+      <p id="login-error" class="form-error" style="text-align:center;margin-bottom:0.75rem"></p>
+
+      <!-- Demo credentials hint -->
+      <div class="alert alert-info" style="font-size:0.82rem">
+        <div>
+          <strong>Demo Admin:</strong> admin@parcel.com / admin123<br>
+          <strong>Demo User:</strong> alice@example.com / password123
+        </div>
+      </div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input id="email" class="form-control" type="email" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">
+            Password
+            <a href="#" style="float:right;font-size:0.8rem;text-transform:none;letter-spacing:0">Forgot password?</a>
+          </label>
+          <input id="password" class="form-control" type="password" placeholder="Enter your password" autocomplete="current-password" required />
+        </div>
+        <div style="margin-top:1.5rem">
+          <button type="submit" class="btn btn-primary btn-full btn-lg">Sign In</button>
+        </div>
+      </form>
+
+      <div class="auth-footer">
+        Don't have an account? <a href="register.html">Create one free</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container" style="max-width:1160px;margin:0 auto;padding:0 1.5rem">
+      <p>© 2024 <span>ParcelMS</span></p>
+    </div>
+  </footer>
+
+  <div id="toast"></div>
+
+  <script>
+    /* ── Helpers ── */
+    function load(key, def) { try { const d = localStorage.getItem(key); return d ? JSON.parse(d) : def; } catch { return def; } }
+    function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+    function showToast(msg, type = 'success') {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.className = `toast-${type}`; t.style.display = 'block';
+      clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', 3000);
+    }
+
+    function getCurrentUser() {
+      const id = load('currentUser', null);
+      if (!id) return null;
+      return load('users', []).find(u => u.id === id) || null;
+    }
+
+    function logout() {
+      localStorage.removeItem('currentUser');
+      showToast('Logged out successfully', 'info');
+      setTimeout(() => window.location.href = 'index.html', 500);
+    }
+
+    function updateNav() {
+      const user = getCurrentUser();
+      const show = id => { const e = document.getElementById(id); if (e) e.style.display = ''; };
+      const hide = id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; };
+      if (user) {
+        hide('nav-login'); hide('nav-register'); show('nav-dashboard'); show('nav-logout');
+        const u = document.getElementById('nav-user');
+        if (u) { u.textContent = `Hi, ${user.name.split(' ')[0]}`; u.style.display = ''; }
+        const a = document.getElementById('nav-admin');
+        if (a) a.style.display = user.role === 'admin' ? '' : 'none';
+      } else {
+        show('nav-login'); show('nav-register'); hide('nav-dashboard'); hide('nav-admin'); hide('nav-logout'); hide('nav-user');
+      }
+    }
+
+    /* ── LOGIN LOGIC ── */
+    function initLoginPage() {
+      // If already logged in, redirect away
+      const user = getCurrentUser();
+      if (user) { window.location.href = user.role === 'admin' ? 'admin.html' : 'dashboard.html'; return; }
+
+      document.getElementById('login-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const email    = document.getElementById('email').value.trim().toLowerCase();
+        const password = document.getElementById('password').value;
+        const errEl    = document.getElementById('login-error');
+
+        if (!email || !password) { errEl.textContent = 'Please fill in all fields.'; return; }
+
+        const found = load('users', []).find(u => u.email.toLowerCase() === email && u.password === password);
+        if (!found) { errEl.textContent = 'Invalid email or password.'; return; }
+
+        // Save session
+        save('currentUser', found.id);
+        errEl.textContent = '';
+        showToast(`Welcome back, ${found.name}!`);
+        setTimeout(() => {
+          window.location.href = found.role === 'admin' ? 'admin.html' : 'dashboard.html';
+        }, 600);
+      });
+    }
+
+    /* ── Boot ── */
+    document.addEventListener('DOMContentLoaded', () => {
+      updateNav();
+      initLoginPage();
+      document.getElementById('hamburger').addEventListener('click', () => {
+        document.getElementById('nav-links').classList.toggle('open');
+      });
+      document.getElementById('nav-logout').addEventListener('click', logout);
+    });
+  </script>
+</body>
+</html>

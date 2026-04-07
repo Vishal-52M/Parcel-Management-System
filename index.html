@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ParcelMS – Smart Parcel Management</title>
+
+  <style>
+    /* --- Google Fonts --- */
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap');
+
+    /* --- CSS Variables --- */
+    :root {
+      --bg:        #0d0f14;
+      --bg-card:   #13161e;
+      --bg-input:  #1a1e29;
+      --border:    #252a38;
+      --accent:    #f5a623;
+      --accent2:   #e07b00;
+      --green:     #22c55e;
+      --blue:      #3b82f6;
+      --red:       #ef4444;
+      --text:      #e8eaf0;
+      --muted:     #6b7280;
+      --white:     #ffffff;
+      --font-head: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --radius:    12px;
+      --radius-sm: 8px;
+      --shadow:    0 4px 24px rgba(0,0,0,0.4);
+      --transition: 0.2s ease;
+    }
+
+    /* --- Reset --- */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font-body); background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.6; font-size: 15px; }
+    a { color: var(--accent); text-decoration: none; transition: color var(--transition); }
+    a:hover { color: var(--accent2); }
+    ul { list-style: none; }
+
+    /* --- Navbar --- */
+    .navbar { position: sticky; top: 0; z-index: 100; background: rgba(13,15,20,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .nav-logo { font-family: var(--font-head); font-weight: 800; font-size: 1.3rem; color: var(--white); display: flex; align-items: center; gap: 0.5rem; }
+    .nav-logo span { color: var(--accent); }
+    .nav-logo .logo-icon { width: 32px; height: 32px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+    .nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    .nav-links a { color: var(--muted); font-size: 0.9rem; font-weight: 500; padding: 0.4rem 0.9rem; border-radius: var(--radius-sm); transition: all var(--transition); }
+    .nav-links a:hover, .nav-links a.active { color: var(--white); background: var(--bg-input); }
+    .nav-links a.active { color: var(--accent); }
+    .hamburger { display: none; background: none; border: none; cursor: pointer; color: var(--text); font-size: 1.4rem; }
+
+    /* --- Buttons --- */
+    .btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1.2rem; border-radius: var(--radius-sm); font-family: var(--font-body); font-size: 0.88rem; font-weight: 500; cursor: pointer; border: none; transition: all var(--transition); white-space: nowrap; }
+    .btn-primary { background: var(--accent); color: #000; }
+    .btn-primary:hover { background: var(--accent2); color: #000; transform: translateY(-1px); }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); background: rgba(245,166,35,0.05); }
+    .btn-ghost { background: transparent; color: var(--muted); border: none; }
+    .btn-ghost:hover { color: var(--text); background: var(--bg-input); }
+    .btn-lg { padding: 0.75rem 1.75rem; font-size: 1rem; border-radius: var(--radius); }
+    .btn-sm { padding: 0.35rem 0.8rem; font-size: 0.8rem; }
+
+    /* --- Layout --- */
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 1.5rem; }
+    .section { padding: 4rem 0; }
+
+    /* --- Hero --- */
+    .hero { padding: 6rem 0 4rem; text-align: center; position: relative; overflow: hidden; }
+    .hero::before { content: ''; position: absolute; top: -50%; left: 50%; transform: translateX(-50%); width: 800px; height: 800px; background: radial-gradient(circle, rgba(245,166,35,0.07) 0%, transparent 70%); pointer-events: none; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(245,166,35,0.1); border: 1px solid rgba(245,166,35,0.25); color: var(--accent); padding: 0.3rem 0.9rem; border-radius: 50px; font-size: 0.8rem; font-weight: 600; margin-bottom: 1.5rem; letter-spacing: 0.04em; }
+    .hero h1 { font-family: var(--font-head); font-size: clamp(2.5rem,6vw,4.5rem); font-weight: 800; line-height: 1.08; color: var(--white); margin-bottom: 1.25rem; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { font-size: 1.1rem; color: var(--muted); max-width: 560px; margin: 0 auto 2.5rem; line-height: 1.7; }
+    .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    /* --- Track Search Bar --- */
+    .track-search-bar { display: flex; gap: 0.75rem; max-width: 560px; margin: 0 auto; }
+    .track-search-bar .form-control { border-radius: var(--radius); font-size: 1rem; }
+    .form-control { width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.6rem 0.9rem; font-family: var(--font-body); font-size: 0.95rem; color: var(--text); transition: border-color var(--transition), box-shadow var(--transition); outline: none; }
+    .form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(245,166,35,0.12); }
+    .form-control::placeholder { color: var(--muted); }
+
+    /* --- Features Grid --- */
+    .features-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.25rem; }
+    .feature-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem; transition: all var(--transition); }
+    .feature-card:hover { transform: translateY(-3px); border-color: rgba(245,166,35,0.3); }
+    .feature-icon { font-size: 2rem; margin-bottom: 1rem; display: block; }
+    .feature-card h3 { font-family: var(--font-head); font-size: 1rem; font-weight: 700; color: var(--white); margin-bottom: 0.4rem; }
+    .feature-card p { font-size: 0.875rem; color: var(--muted); line-height: 1.65; }
+
+    /* --- Toast --- */
+    #toast { position: fixed; bottom: 2rem; right: 2rem; z-index: 9999; padding: 0.85rem 1.25rem; border-radius: var(--radius); font-size: 0.9rem; font-weight: 500; box-shadow: var(--shadow); display: none; max-width: 320px; animation: slideUp 0.3s ease; }
+    .toast-success { background: var(--green); color: #000; }
+    .toast-error   { background: var(--red);   color: #fff; }
+    .toast-info    { background: var(--blue);  color: #fff; }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* --- Footer --- */
+    footer { border-top: 1px solid var(--border); padding: 2rem 0; text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 4rem; }
+    footer span { color: var(--accent); }
+
+    /* --- Utilities --- */
+    .text-center { text-align: center; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; }
+
+    /* --- Responsive --- */
+    @media (max-width: 900px) { .features-grid { grid-template-columns: repeat(2,1fr); } }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .hamburger { display: block; }
+      .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 64px; left: 0; right: 0; background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; gap: 0.25rem; z-index: 99; }
+      .nav-links.open a { padding: 0.6rem 0.5rem; }
+      .hero { padding: 3.5rem 0 2.5rem; }
+      .hero h1 { font-size: 2.2rem; }
+      .features-grid { grid-template-columns: 1fr; }
+      .hero-actions { flex-direction: column; align-items: center; }
+      .track-search-bar { flex-direction: column; }
+    }
+  </style>
+</head>
+<body id="page-home">
+
+  <!-- ===== NAVIGATION ===== -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon">📦</div>
+      Parcel<span>MS</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="index.html" class="active">Home</a></li>
+      <li><a href="track.html">Track</a></li>
+      <li><a href="dashboard.html" id="nav-dashboard" style="display:none">Dashboard</a></li>
+      <li><a href="admin.html"     id="nav-admin"     style="display:none">Admin</a></li>
+      <li><a href="login.html"     id="nav-login">Login</a></li>
+      <li><a href="register.html"  id="nav-register">Register</a></li>
+      <li><span id="nav-user" style="display:none;color:var(--accent);padding:0.4rem 0.9rem;font-size:0.9rem;font-weight:600"></span></li>
+      <li><button class="btn btn-ghost btn-sm" id="nav-logout" style="display:none">Logout</button></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge">✦ Smart Parcel Tracking Platform</div>
+      <h1>Deliver Faster.<br>Track <span>Smarter</span>.</h1>
+      <p>Manage parcels end-to-end — from dispatch to delivery. Real-time tracking, clean dashboards, and instant status updates.</p>
+      <div class="hero-actions">
+        <a href="register.html" class="btn btn-primary btn-lg">Get Started Free →</a>
+        <a href="track.html"    class="btn btn-outline btn-lg">Track a Parcel</a>
+      </div>
+      <!-- Quick Track Bar -->
+      <div style="margin-top:3rem;max-width:500px;margin-left:auto;margin-right:auto">
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.5rem;text-transform:uppercase;letter-spacing:0.05em">Quick Track</div>
+        <div class="track-search-bar">
+          <input id="home-track-input" class="form-control" type="text" placeholder="Enter tracking ID e.g. PMS-2024-ABCD12" />
+          <button id="home-track-btn" class="btn btn-primary">Track</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== STATS STRIP ===== -->
+  <div style="border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:1.5rem 0;background:var(--bg-card)">
+    <div class="container" style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:1.5rem;text-align:center">
+      <div><div style="font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--accent)">10K+</div><div style="font-size:0.82rem;color:var(--muted)">Parcels Delivered</div></div>
+      <div><div style="font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--white)">99.2%</div><div style="font-size:0.82rem;color:var(--muted)">On-Time Delivery</div></div>
+      <div><div style="font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--green)">2,400+</div><div style="font-size:0.82rem;color:var(--muted)">Happy Customers</div></div>
+      <div><div style="font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--blue)">24/7</div><div style="font-size:0.82rem;color:var(--muted)">Live Tracking</div></div>
+    </div>
+  </div>
+
+  <!-- ===== FEATURES ===== -->
+  <section class="section">
+    <div class="container">
+      <div class="text-center" style="margin-bottom:2.5rem">
+        <div style="font-size:0.8rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;font-weight:600;margin-bottom:0.5rem">Features</div>
+        <h2 style="font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--white)">Everything You Need</h2>
+        <p style="color:var(--muted);margin-top:0.5rem">Built for senders, receivers, and logistics admins alike.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card"><span class="feature-icon">🗂️</span><h3>Parcel Management</h3><p>Add, view, and manage all your parcels in one clean dashboard with full sender/receiver details.</p></div>
+        <div class="feature-card"><span class="feature-icon">🔍</span><h3>Live Tracking</h3><p>Track any parcel using a unique tracking ID. See the full delivery timeline instantly.</p></div>
+        <div class="feature-card"><span class="feature-icon">🛡️</span><h3>Secure Accounts</h3><p>Register securely, log in easily. Your parcels are private and tied to your account.</p></div>
+        <div class="feature-card"><span class="feature-icon">📊</span><h3>Admin Dashboard</h3><p>Admins get a full overview — update statuses, manage users, filter and search all parcels.</p></div>
+        <div class="feature-card"><span class="feature-icon">📱</span><h3>Responsive Design</h3><p>Works perfectly on desktop, tablet, and mobile — wherever you need to check your shipments.</p></div>
+        <div class="feature-card"><span class="feature-icon">⚡</span><h3>Instant Updates</h3><p>Status changes reflect immediately. No refresh needed — stay on top of every shipment.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== HOW IT WORKS ===== -->
+  <section class="section" style="background:var(--bg-card);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div class="container">
+      <div class="text-center" style="margin-bottom:2.5rem">
+        <div style="font-size:0.8rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;font-weight:600;margin-bottom:0.5rem">How It Works</div>
+        <h2 style="font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--white)">Ship in 3 Steps</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;max-width:700px;margin:0 auto;text-align:center">
+        <div>
+          <div style="width:56px;height:56px;background:rgba(245,166,35,0.12);border:2px solid var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin:0 auto 1rem">1</div>
+          <h4 style="font-family:var(--font-head);color:var(--white);margin-bottom:0.4rem">Register & Login</h4>
+          <p style="font-size:0.875rem;color:var(--muted)">Create your free account and log in securely.</p>
+        </div>
+        <div>
+          <div style="width:56px;height:56px;background:rgba(59,130,246,0.12);border:2px solid var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin:0 auto 1rem">2</div>
+          <h4 style="font-family:var(--font-head);color:var(--white);margin-bottom:0.4rem">Add a Parcel</h4>
+          <p style="font-size:0.875rem;color:var(--muted)">Enter sender and receiver details to create a shipment.</p>
+        </div>
+        <div>
+          <div style="width:56px;height:56px;background:rgba(34,197,94,0.12);border:2px solid var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin:0 auto 1rem">3</div>
+          <h4 style="font-family:var(--font-head);color:var(--white);margin-bottom:0.4rem">Track & Deliver</h4>
+          <p style="font-size:0.875rem;color:var(--muted)">Use your tracking ID to follow the parcel to delivery.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CTA ===== -->
+  <section class="section">
+    <div class="container text-center">
+      <h2 style="font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--white);margin-bottom:1rem">Ready to Ship Smarter?</h2>
+      <p style="color:var(--muted);margin-bottom:2rem">Join thousands of users managing their parcels with ParcelMS.</p>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+        <a href="register.html" class="btn btn-primary btn-lg">Create Free Account</a>
+        <a href="login.html"    class="btn btn-outline btn-lg">Sign In</a>
+      </div>
+      <div style="margin-top:1.5rem;font-size:0.82rem;color:var(--muted)">
+        Demo: <code style="background:var(--bg-input);padding:0.2rem 0.5rem;border-radius:4px;color:var(--accent)">admin@parcel.com</code> /
+        <code style="background:var(--bg-input);padding:0.2rem 0.5rem;border-radius:4px;color:var(--accent)">admin123</code>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <div class="container"><p>© 2024 <span>ParcelMS</span> · Built with HTML, CSS & JavaScript</p></div>
+  </footer>
+
+  <div id="toast"></div>
+
+  <script>
+    /* ── Helpers ── */
+    function load(key, def) { try { const d = localStorage.getItem(key); return d ? JSON.parse(d) : def; } catch { return def; } }
+    function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+    function showToast(msg, type = 'success') {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.className = `toast-${type}`; t.style.display = 'block';
+      clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', 3000);
+    }
+
+    /* ── Seed demo data on very first visit ── */
+    function seedDemoData() {
+      if (load('seeded', false)) return;
+      save('users', [
+        { id: 'u1',    name: 'Alice Johnson', email: 'alice@example.com', password: 'password123', role: 'user',  phone: '9876543210', createdAt: new Date(Date.now()-864e5*10).toISOString() },
+        { id: 'u2',    name: 'Bob Smith',     email: 'bob@example.com',   password: 'password123', role: 'user',  phone: '8765432100', createdAt: new Date(Date.now()-864e5*7).toISOString()  },
+        { id: 'admin', name: 'Admin User',    email: 'admin@parcel.com',  password: 'admin123',    role: 'admin', phone: '0000000000', createdAt: new Date().toISOString() },
+      ]);
+      function genId() { return Math.random().toString(36).substr(2,9).toUpperCase(); }
+      save('parcels', [
+        { id: genId(), trackingId: 'PMS-20240101', senderName: 'Alice Johnson', senderPhone: '9876543210', senderAddress: '12 MG Road, Mumbai',   receiverName: 'Charlie Brown', receiverPhone: '8765432109', receiverAddress: '45 Park Street, Delhi',    description: 'Electronics - Laptop',  weight: '2.5', status: 'Delivered', userId: 'u1', createdAt: new Date(Date.now()-864e5*5).toISOString() },
+        { id: genId(), trackingId: 'PMS-20240102', senderName: 'Bob Smith',     senderPhone: '7654321098', senderAddress: '88 Linking Road, Pune', receiverName: 'Diana Prince',  receiverPhone: '6543210987', receiverAddress: '9 Brigade Road, Bangalore', description: 'Books and Stationery', weight: '1.2', status: 'Shipped',   userId: 'u2', createdAt: new Date(Date.now()-864e5*2).toISOString() },
+        { id: genId(), trackingId: 'PMS-20240103', senderName: 'Alice Johnson', senderPhone: '9876543210', senderAddress: '12 MG Road, Mumbai',   receiverName: 'Evan Rogers',   receiverPhone: '5432109876', receiverAddress: '77 Anna Salai, Chennai',    description: 'Clothing items',       weight: '0.8', status: 'Pending',   userId: 'u1', createdAt: new Date().toISOString() },
+      ]);
+      save('seeded', true);
+    }
+
+    /* ── Auth helpers ── */
+    function getCurrentUser() {
+      const id = load('currentUser', null);
+      if (!id) return null;
+      return load('users', []).find(u => u.id === id) || null;
+    }
+
+    function logout() {
+      localStorage.removeItem('currentUser');
+      showToast('Logged out successfully', 'info');
+      setTimeout(() => window.location.href = 'index.html', 500);
+    }
+
+    /* ── Nav ── */
+    function updateNav() {
+      const user = getCurrentUser();
+      const show = id => { const e = document.getElementById(id); if (e) e.style.display = ''; };
+      const hide = id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; };
+      if (user) {
+        hide('nav-login'); hide('nav-register'); show('nav-dashboard'); show('nav-logout');
+        const u = document.getElementById('nav-user');
+        if (u) { u.textContent = `Hi, ${user.name.split(' ')[0]}`; u.style.display = ''; }
+        const a = document.getElementById('nav-admin');
+        if (a) a.style.display = user.role === 'admin' ? '' : 'none';
+      } else {
+        show('nav-login'); show('nav-register'); hide('nav-dashboard'); hide('nav-admin'); hide('nav-logout'); hide('nav-user');
+      }
+    }
+
+    /* ── Hamburger ── */
+    document.getElementById('hamburger').addEventListener('click', () => {
+      document.getElementById('nav-links').classList.toggle('open');
+    });
+
+    /* ── Logout button ── */
+    document.getElementById('nav-logout').addEventListener('click', logout);
+
+    /* ── Quick track ── */
+    function initHomePage() {
+      const btn   = document.getElementById('home-track-btn');
+      const input = document.getElementById('home-track-input');
+      btn.addEventListener('click', () => {
+        const id = input.value.trim();
+        if (id) window.location.href = `track.html?id=${encodeURIComponent(id)}`;
+      });
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') btn.click(); });
+    }
+
+    /* ── Boot ── */
+    document.addEventListener('DOMContentLoaded', () => {
+      seedDemoData();
+      updateNav();
+      initHomePage();
+    });
+  </script>
+</body>
+</html>
